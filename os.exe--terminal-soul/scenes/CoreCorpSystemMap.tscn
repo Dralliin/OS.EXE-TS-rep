@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://bhnwewgleepxl"]
+
+[ext_resource type="Script" uid="uid://cvs3rbo1qp476" path="res://scripts/CoreCorpSystemMap.gd" id="1_830cd"]
+[ext_resource type="Shader" uid="uid://bd8pontudla82" path="res://scripts/vhs_crt_shader.gdshader" id="2_vybx5"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ogq8d"]
+shader = ExtResource("2_vybx5")
+shader_parameter/intensity = 0.6
+shader_parameter/time_scale = 1.5
+
+[node name="CoreCorpSystemMap" type="Node2D" unique_id=1331554171]
+script = ExtResource("1_830cd")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=947596378]
+material = SubResource("ShaderMaterial_ogq8d")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 0)

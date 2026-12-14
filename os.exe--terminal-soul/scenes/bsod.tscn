@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://b8s306tcxl0r2"]
+
+[ext_resource type="Script" uid="uid://ba7k6axv1vpe3" path="res://scripts/bsod.gd" id="1_dfu65"]
+
+[node name="BSOD" type="Control" unique_id=1038362242]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_dfu65")

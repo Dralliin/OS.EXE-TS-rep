@@ -90,7 +90,6 @@ text = "SHUTDOWN"
 [node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=729414524]
 stream = ExtResource("4_rtw2f")
 autoplay = true
-bus = &"ReverbMenuMusic"
 
 [node name="VHS_Overlay" type="ColorRect" parent="." unique_id=1266122339]
 material = SubResource("ShaderMaterial_wu84c")

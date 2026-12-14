@@ -1,18 +1,17 @@
 extends Node
 
-# Фазы девиации вируса для всех игр
 enum AIState { RESISTING, GLITCHING, KILL_PROTOCOL }
 var current_ai_state = AIState.RESISTING
 
-# Общие переменные состояния игрока
 var player_lives = 1
 var current_level = 1
 
-# Ссылки на пути к твоим сценам
+var current_lives: int = 5
+var max_lives: int = 5
+
 var main_os_scene = "res://scenes/os.tscn"
 var chess_scene = "res://scenes/chess_game_scene.tscn"
 
-# --- СЮЖЕТНЫЕ ДИАЛОГИ (ENGLISH) ---
 var assistant_diag = [
 	"SYSTEM: Connection established. User profile loaded.",
 	"ASSISTANT: Greetings! Running routine system diagnostics...",
@@ -53,40 +52,39 @@ func start_intro_sequence():
 	if not db:
 		return
 		
-	# 1. Диагностика Ассистента и сбой
 	db.start_dialogue(assistant_diag)
 	await db.dialogue_finished
 	
 	current_ai_state = AIState.GLITCHING
 	
-	# 2. Небольшая пауза (эффект зависания системы)
 	await get_tree().create_timer(1.2).timeout
 	
-	# 3. Перехват управления Вирусом
 	current_ai_state = AIState.KILL_PROTOCOL
 	db.start_dialogue(virus_phrases)
 
-# Функция для перехода в игру
 func switch_to_game(scene_path: String):
 	print("Выгружаем ОС, загружаем игру: ", scene_path)
 	get_tree().change_scene_to_file(scene_path)
 
-# Функция возврата на рабочий стол (если игрок победил в игре)
 func return_to_os():
 	print("Возврат в операционную систему...")
+	stop_maze_music()
 	get_tree().change_scene_to_file(main_os_scene)
 
-# Функция проигрыша/смерти
+func return_to_main_menu(menu_scene_path: String = "res://scenes/main_menu.tscn"):
+	print("Выход в главное меню...")
+	stop_maze_music()
+	get_tree().paused = false
+	get_tree().change_scene_to_file(menu_scene_path)
+
 func trigger_player_death():
 	print("Игрок получил МАТ. Смерть персонажа.")
 	await get_tree().create_timer(2.0).timeout
 	get_tree().quit()
 
 func play_maze_music(stream_path: String, volume_db: float = -6.0):
-	# Дополнительная страховка
 	_ensure_bgm_player_exists()
 
-	# Если музыка уже играет тот же трек не перезапускаем
 	if bgm_player.stream and bgm_player.stream.resource_path == stream_path and bgm_player.playing:
 		return
 		
@@ -99,3 +97,8 @@ func play_maze_music(stream_path: String, volume_db: float = -6.0):
 			bgm_player.stream = stream
 			bgm_player.volume_db = volume_db
 			bgm_player.play()
+
+func stop_maze_music():
+	if is_instance_valid(bgm_player):
+		bgm_player.stop()
+		bgm_player.stream = null

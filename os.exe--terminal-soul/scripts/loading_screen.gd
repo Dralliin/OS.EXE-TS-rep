@@ -1,6 +1,6 @@
 extends Control
 
-@onready var progress_bar = $ProgressBar # Твой ProgressBar
+@onready var progress_bar = $ProgressBar
 @onready var vhs_overlay = $VHS_Overlay
 
 const MAIN_OS_SCENE_PATH = "res://scenes/os.tscn"

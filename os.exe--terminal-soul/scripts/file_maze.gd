@@ -8,21 +8,17 @@ var hud_label: Label
 var threat_music_player: AudioStreamPlayer
 var exit_portal: Area2D
 
-# --- Переменные для шейдера и синхронизированной угрозы ---
 @onready var glitch_overlay: ColorRect = get_node_or_null("GlitchOverlay")
 @export var threat_detection_radius: float = 200.0
 
-# --- Размеры и параметры сетки ---
 @export var cell_size: Vector2 = Vector2(52, 48)
 
-# --- Настройки аудио ---
 @export var level_bgm_path: String = "res://sounds/GHOST.mp3"
 @export var level_bgm_volume_db: float = -6.0
 
 @export var threat_audio_path: String = "res://sounds/nicos nextbots bonus track - chase.mp3"
 @export var max_threat_volume_db: float = -12.0
 
-# --- Настройки уровня (динамически изменяются) ---
 var grid_width: int = 19
 var grid_height: int = 11
 var wall_removal_chance: float = 0.3
@@ -32,6 +28,10 @@ var lamp_spawn_chance: float = 0.05
 var total_keys_needed: int = 3
 var phantoms_count: int = 1
 var phantom_speed_multiplier: float = 1.0
+
+@export var max_lives: int = 5
+var is_dead: bool = false
+@export var catch_radius: float = 32.0
 
 var maze_grid = []
 var astar_grid: AStarGrid2D = AStarGrid2D.new()
@@ -50,7 +50,6 @@ func _ready():
 	_setup_hud()
 	_setup_threat_music()
 	
-	# Тёмный фильтр
 	var canvas_modulate = CanvasModulate.new()
 	canvas_modulate.name = "DarknessOverlay"
 	canvas_modulate.color = Color(0.03, 0.04, 0.08, 1.0)
@@ -60,14 +59,66 @@ func _ready():
 
 func _process(delta: float):
 	_update_threat_effects(delta)
+	_check_player_caught()
 
-# --- ФОНОВЫЙ САУНДТРЕК УРОВНЯ (ЧЕРЕЗ GAMEMANAGER) ---
+func _get_current_lives() -> int:
+	var gm = get_node_or_null("/root/GameManager")
+	if gm:
+		if not "current_lives" in gm:
+			gm.set("current_lives", max_lives)
+		return gm.current_lives
+	return max_lives
+
+func _set_current_lives(val: int):
+	var gm = get_node_or_null("/root/GameManager")
+	if gm:
+		if "current_lives" in gm:
+			gm.current_lives = val
+		else:
+			gm.set("current_lives", val)
+		print("[GAMEMANAGER] Обновлено жизней: ", val)
+
+func _check_player_caught():
+	if is_dead or not player: return
+	
+	for p in phantoms:
+		if is_instance_valid(p):
+			if player.global_position.distance_to(p.global_position) < catch_radius:
+				_handle_player_death()
+				break
+
+func _handle_player_death():
+	if is_dead: return
+	is_dead = true
+	
+	print("[MAZE] Игрок пойман фантомом!")
+	
+	var current_lives = _get_current_lives() - 1
+	var gm = get_node_or_null("/root/GameManager")
+	
+	if current_lives > 0:
+		_set_current_lives(current_lives)
+		print("[MAZE] Потеряна жизнь! Осталось жизней: ", current_lives)
+		get_tree().reload_current_scene()
+	else:
+		print("[MAZE] Потрачена последняя жизнь! Сброс на Сектор 1...")
+		_set_current_lives(max_lives)
+		
+		if gm:
+			if "current_level" in gm:
+				gm.current_level = 1
+			elif "level" in gm:
+				gm.level = 1
+			elif gm.has_method("set_current_level"):
+				gm.set_current_level(1)
+				
+		get_tree().reload_current_scene()
+
 func _setup_background_music():
 	var gm = get_node_or_null("/root/GameManager")
 	if gm and gm.has_method("play_maze_music"):
 		gm.play_maze_music(level_bgm_path, level_bgm_volume_db)
 
-# --- ЕДИНАЯ СИНХРОНИЗИРОВАННАЯ ЛОГИКА ЭФФЕКТОВ УГРОЗЫ (ШЕЙДЕР + МУЗЫКА) ---
 func _update_threat_effects(delta: float):
 	if not player or phantoms.size() == 0:
 		_apply_threat_intensity(0.0, delta)
@@ -101,7 +152,6 @@ func _apply_threat_intensity(intensity: float, delta: float):
 		else:
 			threat_music_player.volume_db = move_toward(threat_music_player.volume_db, -80.0, delta * 25.0)
 
-# --- ЧТЕНИЕ УРОВНЯ ИЗ GAMEMANAGER ---
 func _get_current_level_number() -> int:
 	var gm = get_node_or_null("/root/GameManager")
 	if gm:
@@ -113,7 +163,6 @@ func _get_current_level_number() -> int:
 			return gm.get_current_level()
 	return 1
 
-# --- НАСТРОЙКА 10 УРОВНЕЙ СЛОЖНОСТИ ---
 func _apply_level_difficulty():
 	var level = _get_current_level_number()
 
@@ -181,7 +230,6 @@ func _connect_player_signal():
 			player.key_collected_signal.disconnect(_on_player_collected_key)
 		player.key_collected_signal.connect(_on_player_collected_key)
 
-# --- МУЗЫКА ТРЕВОГИ ---
 func _setup_threat_music():
 	threat_music_player = AudioStreamPlayer.new()
 	threat_music_player.name = "ThreatMusic"
@@ -198,7 +246,6 @@ func _setup_threat_music():
 			threat_music_player.play()
 			threat_music_player.finished.connect(func(): threat_music_player.play())
 
-# --- ГЕНЕРАЦИЯ СЕТКИ ЛАБИРИНТА ---
 func _generate_building_layout():
 	maze_grid.clear()
 	for x in range(grid_width):
@@ -270,7 +317,6 @@ func _setup_astar_navigation():
 func _build_maze_from_grid():
 	if not world_container: return
 
-	# --- ОЧИСТКА СТАРЫХ СТЕН ИЗ СЦЕНЫ ---
 	var old_walls = world_container.get_node_or_null("MazeWalls")
 	if old_walls:
 		old_walls.queue_free()
@@ -317,7 +363,6 @@ func _build_maze_from_grid():
 	if player and empty_cells_local.size() > 0:
 		player.position = empty_cells_local[0]
 
-	# --- СПАВН КЛЮЧЕЙ ---
 	if collectibles:
 		for c in collectibles.get_children():
 			c.queue_free()
@@ -333,7 +378,6 @@ func _build_maze_from_grid():
 			key_node.position = available_cells[i]
 			collectibles.add_child(key_node)
 
-	# --- ОЧИСТКА И СПАВН ФАНТОМОВ ---
 	if world_container:
 		for old_child in world_container.get_children():
 			if old_child is CharacterBody2D and old_child != player:
@@ -367,7 +411,6 @@ func _build_maze_from_grid():
 			
 		phantoms.append(phantom)
 
-	# --- ЕДИНСТВЕННЫЙ ПОРТАЛ ---
 	for existing_portal in get_tree().get_nodes_in_group("Portal"):
 		existing_portal.queue_free()
 
@@ -410,7 +453,6 @@ func _spawn_wall_lamp(lamp_position: Vector2):
 	if world_container:
 		world_container.add_child(lamp)
 
-# --- HUD И ПЕРЕХОД МЕЖДУ УРОВНЯМИ ---
 func _setup_hud():
 	var hud_canvas = get_node_or_null("HUD") as CanvasLayer
 	if not hud_canvas:
@@ -464,9 +506,10 @@ func _update_hud_text(current_keys: int):
 	if not hud_label: return
 	
 	var current_lvl = _get_current_level_number()
+	var current_lives = _get_current_lives()
 
 	if current_keys >= total_keys_needed:
-		hud_label.text = "LEVEL " + str(current_lvl) + "/10 CLEARED // PORTAL OPEN!"
+		hud_label.text = "SECTOR " + str(current_lvl) + "/10   |   LIVES: " + str(current_lives) + "   |   THREATS: " + str(phantoms_count) + "   |   PORTAL OPEN!"
 		hud_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
 		
 		var current_style = hud_label.get_theme_stylebox("normal") as StyleBoxFlat
@@ -477,20 +520,18 @@ func _update_hud_text(current_keys: int):
 			exit_portal.visible = true
 			exit_portal.process_mode = PROCESS_MODE_INHERIT
 	else:
-		hud_label.text = "SECTOR " + str(current_lvl) + "/10   |   KEYS: " + str(current_keys) + " / " + str(total_keys_needed) + "   |   THREATS: " + str(phantoms_count)
+		hud_label.text = "SECTOR " + str(current_lvl) + "/10   |   LIVES: " + str(current_lives) + "   |   KEYS: " + str(current_keys) + " / " + str(total_keys_needed) + "   |   THREATS: " + str(phantoms_count)
 		
 		if exit_portal and is_instance_valid(exit_portal):
 			exit_portal.visible = false
 			exit_portal.process_mode = PROCESS_MODE_DISABLED
 
-# --- ПЕРЕХОД МЕЖДУ УРОВНЯМИ И ФИНАЛ ---
 func _on_player_entered_portal():
-	print("Портал пройден!")
 	var current_lvl = _get_current_level_number()
 	var gm = get_node_or_null("/root/GameManager")
 	
 	if current_lvl >= 10:
-		_finish_game(gm)
+		_finish_game_with_crt_shutdown(gm)
 		return
 
 	if gm:
@@ -503,45 +544,98 @@ func _on_player_entered_portal():
 
 	get_tree().reload_current_scene()
 
-func _finish_game(gm: Node):
-	print("ВСЕ 10 СЕКТОРОВ УСПЕШНО ПРОЙДЕНЫ!")
-	
-	if gm:
-		if gm.has_method("complete_maze_game"):
-			gm.complete_maze_game()
-			return
-		elif gm.has_method("switch_to_os"):
-			gm.switch_to_os()
-			return
-		elif "current_level" in gm:
-			gm.current_level = 1
-			
-			get_tree().change_scene_to_file("res://scenes/os.tscn")
-			
-			if gm:
-				if gm.has_method("stop_maze_music"):
-					gm.stop_maze_music()
-					
-		elif "bgm_player" in gm and gm.bgm_player:
-			gm.bgm_player.stop()
-
-		if gm.has_method("complete_maze_game"):
-			gm.complete_maze_game()
-			return
-		elif gm.has_method("switch_to_os"):
-			gm.switch_to_os()
-			return
-		elif "current_level" in gm:
-			gm.current_level = 1
-			get_tree().change_scene_to_file("res://scenes/os.tscn")
-			
-# --- ДЕБАГ / ЧИТ-КОДЫ ДЛЯ ТЕСТИРОВАНИЯ ---
 func _unhandled_input(event: InputEvent) -> void:
-	# Пропуск уровня по нажатию Shift + N или F3
 	if event is InputEventKey and event.pressed and not event.echo:
 		if (event.keycode == KEY_N and Input.is_key_pressed(KEY_SHIFT)) or event.keycode == KEY_F3:
 			_debug_skip_level()
 
 func _debug_skip_level() -> void:
-	print("[DEBUG] Пропуск сектора ", _get_current_level_number())
 	_on_player_entered_portal()
+
+func _finish_game_with_crt_shutdown(gm: Node):
+	if gm:
+		if gm.has_method("stop_maze_music"):
+			gm.stop_maze_music()
+		elif "bgm_player" in gm and gm.bgm_player:
+			gm.bgm_player.stop()
+			
+		if "current_level" in gm:
+			gm.current_level = 1
+
+	var audio_path = "res://sounds/chimes.mp3"
+	if ResourceLoader.exists(audio_path):
+		var sound_player = AudioStreamPlayer.new()
+		sound_player.process_mode = Node.PROCESS_MODE_ALWAYS
+		sound_player.stream = load(audio_path)
+		sound_player.pitch_scale = 0.4
+		get_tree().root.add_child(sound_player)
+		sound_player.play()
+		sound_player.finished.connect(sound_player.queue_free)
+
+	var transition_layer = CanvasLayer.new()
+	transition_layer.layer = 128
+	get_tree().root.add_child(transition_layer)
+
+	var crt_rect = ColorRect.new()
+	crt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	crt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	transition_layer.add_child(crt_rect)
+
+	var mat = ShaderMaterial.new()
+	var shader = Shader.new()
+	shader.code = """
+		shader_type canvas_item;
+		uniform sampler2D screen_texture : hint_screen_texture, filter_linear_mipmap;
+		uniform float progress : hint_range(0.0, 1.0) = 0.0;
+
+		void fragment() {
+			vec2 uv = SCREEN_UV;
+			vec2 centered_uv = uv - vec2(0.5);
+			
+			if (progress > 0.0) {
+				float h_progress = clamp(progress / 0.6, 0.0, 1.0);
+				float v_progress = clamp((progress - 0.6) / 0.4, 0.0, 1.0);
+				
+				centered_uv.x /= mix(1.0, 0.001, h_progress);
+				centered_uv.y /= mix(1.0, 0.001, v_progress);
+			}
+			
+			vec2 sample_uv = centered_uv + vec2(0.5);
+			
+			if (sample_uv.x < 0.0 || sample_uv.x > 1.0 || sample_uv.y < 0.0 || sample_uv.y > 1.0) {
+				COLOR = vec4(0.0, 0.0, 0.0, 1.0);
+			} else {
+				vec4 col = texture(screen_texture, sample_uv);
+				
+				float spot = length(centered_uv);
+				if (progress > 0.5) {
+					float intensity = (progress - 0.5) * 5.0;
+					float glow = smoothstep(0.15, 0.0, spot) * intensity;
+					col.rgb += vec3(glow * 4.0);
+				}
+				
+				col.rgb *= (1.0 - progress * 0.5);
+				COLOR = col;
+			}
+		}
+	"""
+	mat.shader = shader
+	mat.set_shader_parameter("progress", 0.0)
+	crt_rect.material = mat
+
+	var tween = create_tween()
+	tween.tween_method(
+		func(v): mat.set_shader_parameter("progress", v),
+		0.0, 1.0, 0.65
+	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+
+	await tween.finished
+	await get_tree().create_timer(0.25).timeout
+
+	var next_scene_path = "res://scenes/demo_complete.tscn"
+	if ResourceLoader.exists(next_scene_path):
+		get_tree().change_scene_to_file(next_scene_path)
+	else:
+		get_tree().change_scene_to_file("res://scenes/demo_complete.tscn")
+
+	transition_layer.queue_free()

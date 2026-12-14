@@ -58,7 +58,6 @@ func _ready():
 	
 	setup_explorer()
 	
-	# --- ТЕСТОВЫЙ ТАЙМЕР ДЛЯ ОДИНОЧНОЙ СЦЕНЫ ---
 	if get_tree().current_scene == self:
 		var timer = get_tree().create_timer(1.0)
 		timer.timeout.connect(open_window)
@@ -73,7 +72,6 @@ func setup_explorer():
 	
 	load_folder("Desktop")
 
-# --- ЛОГИКА ОТРИСОВКИ ИКОНОК ---
 func load_folder(folder_name: String):
 	current_location = folder_name
 	file_area.clear()
@@ -94,7 +92,7 @@ func load_folder(folder_name: String):
 			
 			file_area.add_item(item["name"], chosen_icon)
 
-# --- SIGNALS & INTERACTION ---
+# --- SIGNALS, INTERACTION ---
 func _on_sidebar_selected(index: int):
 	var folder = sidebar.get_item_text(index)
 	load_folder(folder)
@@ -116,7 +114,7 @@ func _on_file_double_clicked(index: int):
 	else:
 		print("LOG: User tried to open " + file_name)
 
-# --- WINDOW ANIMATIONS & DRAG ---
+# --- WINDOW ANIMATIONS, DRAG ---
 func open_window():
 	if visible and modulate.a > 0.5: return
 	visible = true

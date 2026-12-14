@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://upy2v1gwg8rg"]
+
+[ext_resource type="Script" uid="uid://bvy7dr7umea2p" path="res://scripts/os_transition_desktop.gd" id="1_4suja"]
+[ext_resource type="PackedScene" uid="uid://4l1m0wglrku6" path="res://scenes/os.tscn" id="2_isky5"]
+[ext_resource type="Shader" uid="uid://cg50lhsrogbp5" path="res://scripts/demo_complete.gdshader" id="4_oxtrx"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ogq8d"]
+shader = ExtResource("4_oxtrx")
+shader_parameter/scanline_count = 300.0
+shader_parameter/scanline_opacity = 0.15
+shader_parameter/rgb_shift = 0.0015
+shader_parameter/screen_blink = 0.01
+shader_parameter/switch_on_pct = 1.0
+shader_parameter/bar_speed = 0.5
+shader_parameter/bar_opacity = 0.25
+shader_parameter/bar_height = 0.03
+
+[node name="DemoComplete" type="Control" unique_id=1344786390]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4suja")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=1767836760]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="OS" parent="." unique_id=304479891 instance=ExtResource("2_isky5")]
+
+[node name="TVShaderRect" type="ColorRect" parent="." unique_id=1465461886]
+visible = false
+material = SubResource("ShaderMaterial_ogq8d")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

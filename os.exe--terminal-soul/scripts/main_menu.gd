@@ -60,10 +60,13 @@ func _ready():
 		
 	animate_screen_power_on()
 
-# --- СТИЛИЗАЦИЯ КНОПОК ПОД DOS ---
 func setup_retro_buttons():
 	var buttons = [boot_button, shutdown_button]
+	var target_font_size = boot_button.get_theme_font_size("font_size")
+	if target_font_size <= 0: target_font_size = 24
+
 	for btn in buttons:
+		if not btn: continue
 		btn.focus_mode = Control.FOCUS_NONE
 		var empty_style = StyleBoxEmpty.new()
 		btn.add_theme_stylebox_override("normal", empty_style)
@@ -72,21 +75,19 @@ func setup_retro_buttons():
 		btn.add_theme_stylebox_override("focus", empty_style)
 		btn.add_theme_stylebox_override("disabled", empty_style)
 		
+		btn.add_theme_font_size_override("font_size", target_font_size)
 		btn.add_theme_color_override("font_color", Color("b0b0b0"))
 		btn.add_theme_color_override("font_hover_color", Color("ff3333")) 
-		btn.add_theme_color_override("font_pressed_color", Color("ff3333"))
-		btn.add_theme_color_override("font_focus_color", Color("ff3333"))
-		btn.add_theme_color_override("font_disabled_color", Color("ff3333"))
 	
 	boot_button.text = "  BOOT OS.EXE"
 	shutdown_button.text = "  SHUTDOWN"
 	
 	boot_button.mouse_entered.connect(func(): boot_button.text = "> BOOT OS.EXE")
 	boot_button.mouse_exited.connect(func(): boot_button.text = "  BOOT OS.EXE")
+		
 	shutdown_button.mouse_entered.connect(func(): shutdown_button.text = "> SHUTDOWN")
 	shutdown_button.mouse_exited.connect(func(): shutdown_button.text = "  SHUTDOWN")
 
-# --- РЕАЛИСТИЧНОЕ ВКЛЮЧЕНИЕ МОНИТОРА ---
 func animate_screen_power_on():
 	if vhs_overlay and vhs_overlay.material:
 		var tween = create_tween()
@@ -101,7 +102,6 @@ func animate_screen_power_on():
 	start_cursor_blink()
 	run_bios_boot()
 
-# --- ЛОГИКА АНИМАЦИИ BIOS ---
 func run_bios_boot():
 	var real_cpu_name: String = OS.get_processor_name()
 	
@@ -130,7 +130,6 @@ func run_bios_boot():
 	background_loop_active = true
 	run_background_logger()
 
-# --- БЕСКОНЕЧНЫЙ ФОНОВЫЙ ЛОГГЕР БЕЗ СКРОЛЛА ---
 func run_background_logger():
 	while background_loop_active and animation_style_active:
 		await get_tree().create_timer(randf_range(1.5, 3.5)).timeout
@@ -165,19 +164,14 @@ func show_menu():
 	var tween = create_tween()
 	tween.tween_property(menu_buttons, "modulate:a", 1.0, 0.5)
 
-# --- НАЖАТИЕ КНОПКИ BOOT (ПЕРЕХОД) ---
 func _on_boot_pressed():
 	animation_style_active = false
 	background_loop_active = false
 	boot_button.disabled = true
 	shutdown_button.disabled = true
 	
-	# МГНОВЕННО И ОТРЕЗАННО ВЫКЛЮЧАЕМ МУЗЫКУ МЕНЮ
-	if menu_music:
-		menu_music.stop()
-		
-	if shutdown_sound:
-		shutdown_sound.play()
+	if menu_music: menu_music.stop()
+	if shutdown_sound: shutdown_sound.play()
 	
 	var tw = create_tween()
 	tw.tween_property(menu_buttons, "modulate:a", 0.0, 0.1)
@@ -210,8 +204,7 @@ func _on_boot_pressed():
 		menu_buttons.modulate.a = 1.0
 		if vhs_overlay and vhs_overlay.material:
 			vhs_overlay.material.set_shader_parameter("switch_on_pct", 1.0)
-		if menu_music:
-			menu_music.play()
+		if menu_music: menu_music.play()
 		boot_button.disabled = false
 		shutdown_button.disabled = false
 		animation_style_active = true

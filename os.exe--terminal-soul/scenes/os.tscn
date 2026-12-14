@@ -21,7 +21,6 @@
 [ext_resource type="Shader" uid="uid://1nbvhk1a7h4k" path="res://scripts/os.gdshader" id="18_nto4e"]
 [ext_resource type="AudioStream" uid="uid://c6h2xu7iurmag" path="res://sounds/2cb345d607376b6.mp3" id="19_3361g"]
 [ext_resource type="Script" uid="uid://b5kyunhn60y56" path="res://scripts/tutorial_manager.gd" id="21_ky4p7"]
-[ext_resource type="PackedScene" uid="uid://cq1shcjmgyoc0" path="res://scenes/virus_dialog.tscn" id="21_o8u01"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_s2aqv"]
 bg_color = Color(0.047058824, 0.047058824, 0.047058824, 0.8235294)
@@ -207,19 +206,3 @@ autoplay = true
 script = ExtResource("21_ky4p7")
 
 [node name="GuidePlayer" type="AudioStreamPlayer" parent="." unique_id=1981924697]
-
-[node name="VirusDialog" parent="." unique_id=1552959652 instance=ExtResource("21_o8u01")]
-visible = false
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -246.0
-offset_top = -200.0
-offset_right = 246.0
-offset_bottom = 0.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[editable path="VirusDialog"]

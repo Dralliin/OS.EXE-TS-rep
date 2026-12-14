@@ -4,31 +4,53 @@ extends Control
 
 const MAIN_MENU_PATH = "res://scenes/main_menu.tscn" 
 
-func _ready():
-	warning_text.text = "[center][color=red]WARNING / CONTENT ADVISORY[/color]\n\nThis game is a psychological thriller that contains flashing lights,\ndistorting visual effects, and themes of digital paranoia.\n\nIt may not be suitable for individuals with photosensitive epilepsy,\nheart conditions, or high anxiety.\n\n[color=gray]BOOTING SYSTEM_CORE_SOUL.EXE... Please wait.[/color][/center]"
-	
-	warning_text.visible_ratio = 0.0
-	warning_text.modulate.a = 1.0 
-	
-	run_cinematic_warning()
+var can_skip: bool = false
+var is_transitioning: bool = false
+var active_tween: Tween
 
-func run_cinematic_warning():
-	var tween = create_tween()
+func _ready() -> void:
+	warning_text.text = "[center][color=red]WARNING / CONTENT ADVISORY[/color]\n\n" \
+		+ "This game contains flashing lights, visual distortions, " \
+		+ "and intense psychological themes.\n\n" \
+		+ "It may not be suitable for individuals with photosensitive epilepsy " \
+		+ "or anxiety conditions.\n\n" \
+		+ "[color=gray]Player discretion is advised.[/color][/center]"
 	
-	tween.tween_property(warning_text, "visible_ratio", 1.0, 12.0)\
-		.set_trans(Tween.TRANS_LINEAR)\
-		.set_ease(Tween.EASE_IN_OUT)
+	warning_text.visible_ratio = 1.0 
+	warning_text.modulate.a = 0.0
 	
-	tween.tween_interval(1.0)
-	
-	tween.tween_property(warning_text, "modulate:a", 0.0, 2.0)
-	
-	tween.finished.connect(_on_warning_finished)
+	_run_fnaf_style_warning()
 
-func _on_warning_finished():
-	print("SYSTEM_LOG: Warning finished. Initializing Main Menu transition...")
-	
+func _run_fnaf_style_warning() -> void:
+	active_tween = create_tween()
+	active_tween.tween_property(warning_text, "modulate:a", 1.0, 0.6)
+	active_tween.tween_callback(func(): can_skip = true)
+	active_tween.tween_interval(8.0)
+	active_tween.tween_property(warning_text, "modulate:a", 0.0, 0.8)
+	active_tween.finished.connect(_on_warning_finished)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not can_skip or is_transitioning:
+		return
+		
+	if (event is InputEventKey and event.pressed) or (event is InputEventMouseButton and event.pressed):
+		_skip_warning()
+
+func _skip_warning() -> void:
+	is_transitioning = true
+	if active_tween and active_tween.is_running():
+		active_tween.kill()
+		
+	var skip_tween = create_tween()
+	skip_tween.tween_property(warning_text, "modulate:a", 0.0, 0.3)
+	skip_tween.finished.connect(_on_warning_finished)
+
+func _on_warning_finished() -> void:
+	if is_transitioning and active_tween and active_tween.is_running():
+		return
+		
+	is_transitioning = true
 	if ResourceLoader.exists(MAIN_MENU_PATH):
 		get_tree().change_scene_to_file(MAIN_MENU_PATH)
 	else:
-		print("SYSTEM_LOG: Main Menu scene not found yet! Animation sequence works perfectly.")
+		print("SYSTEM_LOG: Main Menu scene not found!")

@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://ra1qclw3wriu"]
+
+[ext_resource type="Script" uid="uid://266d6m70nnq1" path="res://scripts/core_protocol.gd" id="1_7v8lk"]
+[ext_resource type="Shader" uid="uid://caffciode7g4y" path="res://scripts/crt_postprocessing.gdshader" id="2_oamg4"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_7v8lk"]
+shader = ExtResource("2_oamg4")
+shader_parameter/scanline_intensity = 0.3
+shader_parameter/aberration_amount = 0.002
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/vignette_intensity = 0.4
+
+[node name="GameRoot" type="Control" unique_id=1064161711]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_7v8lk")
+
+[node name="BackgroundRect" type="ColorRect" parent="." unique_id=283876211]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 1)
+
+[node name="CRTOverlay" type="ColorRect" parent="." unique_id=1914192432]
+material = SubResource("ShaderMaterial_7v8lk")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainLayout" type="VBoxContainer" parent="." unique_id=1086761554]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="TopBar" type="HBoxContainer" parent="MainLayout" unique_id=780300432]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="MainLayout/TopBar" unique_id=85662474]
+layout_mode = 2
+
+[node name="ArchiveButton" type="Button" parent="MainLayout/TopBar" unique_id=1120354355]
+layout_mode = 2
+
+[node name="BattleArea" type="HBoxContainer" parent="MainLayout" unique_id=1644642924]
+layout_mode = 2
+
+[node name="PlayerSide" type="VBoxContainer" parent="MainLayout/BattleArea" unique_id=639324630]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="MainLayout/BattleArea/PlayerSide" unique_id=1674581402]
+layout_mode = 2
+
+[node name="PlayerHealthBar" type="TextureProgressBar" parent="MainLayout/BattleArea/PlayerSide" unique_id=730235477]
+layout_mode = 2
+
+[node name="PlayerItemsContainer" type="HBoxContainer" parent="MainLayout/BattleArea/PlayerSide" unique_id=698550388]
+layout_mode = 2
+
+[node name="VirusSide" type="VBoxContainer" parent="MainLayout/BattleArea" unique_id=607614186]
+layout_mode = 2
+
+[node name="VirusNameLabel" type="Label" parent="MainLayout/BattleArea/VirusSide" unique_id=270334717]
+layout_mode = 2
+
+[node name="VirusHealthBar" type="TextureProgressBar" parent="MainLayout/BattleArea/VirusSide" unique_id=1514335465]
+layout_mode = 2
+
+[node name="VirusStatusLabel" type="Label" parent="MainLayout/BattleArea/VirusSide" unique_id=1279354761]
+layout_mode = 2
+
+[node name="CenterTerminal" type="VBoxContainer" parent="MainLayout" unique_id=726532833]
+layout_mode = 2
+
+[node name="StackDisplay" type="HBoxContainer" parent="MainLayout/CenterTerminal" unique_id=1357517091]
+layout_mode = 2
+
+[node name="LogConsole" type="RichTextLabel" parent="MainLayout/CenterTerminal" unique_id=239846151]
+layout_mode = 2
+
+[node name="ActionControls" type="HBoxContainer" parent="MainLayout" unique_id=989242225]
+layout_mode = 2
+
+[node name="ExecSelfButton" type="Button" parent="MainLayout/ActionControls" unique_id=1732985696]
+layout_mode = 2
+
+[node name="ExecVirusButton" type="Button" parent="MainLayout/ActionControls" unique_id=197355998]
+layout_mode = 2
+
+[node name="AudioPlayers" type="AudioStreamPlayer" parent="." unique_id=111516334]

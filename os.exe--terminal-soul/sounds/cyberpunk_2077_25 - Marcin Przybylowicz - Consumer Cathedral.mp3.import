@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b8xi5ppvi3r1g"
+path="res://.godot/imported/cyberpunk_2077_25 - Marcin Przybylowicz - Consumer Cathedral.mp3-2705624f38361063951a720bd22b7765.mp3str"
+
+[deps]
+
+source_file="res://sounds/cyberpunk_2077_25 - Marcin Przybylowicz - Consumer Cathedral.mp3"
+dest_files=["res://.godot/imported/cyberpunk_2077_25 - Marcin Przybylowicz - Consumer Cathedral.mp3-2705624f38361063951a720bd22b7765.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

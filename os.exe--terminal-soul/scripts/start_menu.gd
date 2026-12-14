@@ -14,5 +14,3 @@ func _on_terminal_pressed():
 	if terminal_window:
 		terminal_window.open_terminal()
 		
-		# Опционально: закрываем само меню "Пуск" после нажатия
-		# visible = false

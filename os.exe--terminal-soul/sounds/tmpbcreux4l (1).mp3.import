@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cjs0nx1ivnhj"
+path="res://.godot/imported/tmpbcreux4l (1).mp3-43fed79eb651798da5388c9ee99db0dc.mp3str"
+
+[deps]
+
+source_file="res://sounds/tmpbcreux4l (1).mp3"
+dest_files=["res://.godot/imported/tmpbcreux4l (1).mp3-43fed79eb651798da5388c9ee99db0dc.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

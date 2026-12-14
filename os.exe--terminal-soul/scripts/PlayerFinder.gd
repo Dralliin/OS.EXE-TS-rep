@@ -45,12 +45,11 @@ func _setup_flashlight():
 	flashlight.texture = light_tex
 	add_child(flashlight)
 
-# Динамическая камера слежения за игроком
 func _setup_camera():
 	camera = Camera2D.new()
 	camera.name = "PlayerCamera"
 	camera.enabled = true
-	camera.zoom = Vector2(2.0, 2.0) # Зум для локального обзора
+	camera.zoom = Vector2(2.0, 2.0)
 	camera.position_smoothing_enabled = true
 	camera.position_smoothing_speed = 7.0
 	add_child(camera)
